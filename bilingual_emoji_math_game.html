@@ -1,0 +1,429 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sun: #F5A623;
+    --sky: #4A90D9;
+    --grass: #5BAD6F;
+    --rose: #E8547A;
+    --lavender: #7B6CF6;
+    --cream: #FFFDF5;
+    --ink: #2D2A3E;
+    --muted: #7A7896;
+    --card-bg: #FFFFFF;
+    --border: rgba(0,0,0,0.08);
+  }
+  body { font-family: 'Nunito', sans-serif; background: var(--cream); color: var(--ink); }
+  #app { max-width: 680px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+
+  .header { text-align: center; padding: 1.5rem 0 1rem; }
+  .header .title-en { font-size: 26px; font-weight: 900; color: var(--sky); letter-spacing: -0.5px; }
+  .header .title-es { font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
+  .level-bar { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .level-btn {
+    padding: 5px 14px; border-radius: 20px; border: 1.5px solid var(--border);
+    background: var(--card-bg); font-family: 'Nunito', sans-serif; font-size: 12px;
+    font-weight: 700; color: var(--muted); cursor: pointer; transition: all 0.15s;
+  }
+  .level-btn.active { background: var(--sky); color: white; border-color: var(--sky); }
+  .level-btn:hover:not(.active) { border-color: var(--sky); color: var(--sky); }
+
+  .score-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 1.25rem; }
+  .score-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--card-bg); border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 5px 14px; font-size: 13px;
+  }
+  .score-pill .label { color: var(--muted); font-size: 11px; }
+  .score-pill .val { font-weight: 900; font-size: 16px; color: var(--ink); }
+
+  .question-card {
+    background: var(--card-bg); border-radius: 20px; border: 1.5px solid var(--border);
+    padding: 1.5rem 1.25rem 1.25rem; margin-bottom: 1rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .op-badge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 10px; border-radius: 10px; margin-bottom: 12px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .op-add { background: #E8F7F0; color: #2C9B6A; }
+  .op-sub { background: #FEF0E6; color: #C96A1B; }
+  .op-mul { background: #EBF0FE; color: #3B5FD4; }
+  .op-div { background: #FDE8F2; color: #B5386A; }
+
+  .emoji-display {
+    display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 14px;
+    min-height: 48px; align-items: center;
+  }
+  .emoji-group { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+  .e { font-size: 26px; line-height: 1; display: inline-block; transition: transform 0.2s; }
+  .e:hover { transform: scale(1.2); }
+  .op-sym { font-size: 22px; margin: 0 6px; color: var(--muted); font-weight: 900; }
+  .eq-sym { font-size: 22px; margin: 0 6px; color: var(--ink); font-weight: 900; }
+
+  .question-text { margin-bottom: 4px; }
+  .q-en { font-size: 17px; font-weight: 700; color: var(--ink); }
+  .q-es { font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1rem; }
+  .choice-btn {
+    padding: 12px 8px; border-radius: 14px; border: 2px solid var(--border);
+    background: var(--card-bg); font-family: 'Nunito', sans-serif;
+    font-size: 22px; font-weight: 900; cursor: pointer;
+    transition: all 0.15s; text-align: center; position: relative;
+  }
+  .choice-btn .choice-label { font-size: 11px; display: block; font-weight: 600; color: var(--muted); margin-top: 2px; }
+  .choice-btn:hover:not(:disabled) { border-color: var(--sky); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(74,144,217,0.2); }
+  .choice-btn.correct { background: #E8F7F0; border-color: #2C9B6A; color: #1A7D50; }
+  .choice-btn.wrong { background: #FEE8E8; border-color: #E24B4A; color: #A32D2D; }
+  .choice-btn:disabled { cursor: default; }
+
+  .feedback {
+    text-align: center; padding: 12px; border-radius: 14px; margin-top: 10px;
+    font-size: 14px; font-weight: 700; min-height: 44px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px;
+  }
+  .feedback.correct { background: #E8F7F0; color: #1A7D50; }
+  .feedback.wrong { background: #FEE8E8; color: #A32D2D; }
+  .feedback .fb-en { font-size: 15px; }
+  .feedback .fb-es { font-size: 12px; font-weight: 600; color: inherit; opacity: 0.75; }
+
+  .next-btn {
+    width: 100%; padding: 13px; border-radius: 14px; border: none;
+    background: var(--sky); color: white; font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 10px;
+    transition: all 0.15s; letter-spacing: 0.2px;
+  }
+  .next-btn:hover { background: #3076BF; transform: translateY(-1px); }
+  .next-btn:active { transform: translateY(0); }
+
+  .progress-bar { height: 6px; background: var(--border); border-radius: 10px; margin-bottom: 1.25rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--sky); border-radius: 10px; transition: width 0.4s ease; }
+
+  .vocab-card {
+    background: var(--card-bg); border-radius: 16px; border: 1.5px solid var(--border);
+    padding: 1rem 1.25rem; margin-top: 0.75rem;
+  }
+  .vocab-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .vocab-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+  .vocab-row:last-child { border-bottom: none; }
+  .vocab-en { font-weight: 700; color: var(--sky); }
+  .vocab-es { color: var(--muted); font-weight: 600; }
+
+  .celebration { text-align: center; padding: 2rem 1rem; }
+  .cel-emoji { font-size: 60px; animation: bounce 0.6s infinite alternate; display: block; margin-bottom: 12px; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+  .cel-en { font-size: 22px; font-weight: 900; color: var(--ink); }
+  .cel-es { font-size: 14px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+  .cel-score { font-size: 36px; font-weight: 900; color: var(--sky); margin: 10px 0; }
+  .restart-btn {
+    padding: 12px 32px; border-radius: 14px; border: none;
+    background: var(--grass); color: white; font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 12px; transition: all 0.15s;
+  }
+  .restart-btn:hover { background: #489B59; }
+</style>
+
+<div id="app">
+  <div class="header">
+    <div class="title-en">🌟 Math Quest</div>
+    <div class="title-es">Aventura Matemática</div>
+  </div>
+  <div id="game-area"></div>
+</div>
+
+<script>
+const LEVELS = [
+  { id: 'k2', label: 'K–2', ops: ['add','sub'], max: 10, emoji: '🌱' },
+  { id: '35', label: '3–5', ops: ['add','sub','mul'], max: 25, emoji: '🌿' },
+  { id: '68', label: '6–8', ops: ['add','sub','mul','div'], max: 50, emoji: '🌳' },
+  { id: '912', label: '9–12', ops: ['mul','div'], max: 144, emoji: '🚀' },
+];
+
+const EMOJIS_BY_THEME = [
+  ['🍎','🍌','🍓','🍇','🍒','🍑','🥝','🍋'],
+  ['🐶','🐱','🐸','🐼','🦊','🐨','🦁','🐯'],
+  ['⭐','🌙','☀️','🌈','❄️','🌸','🌺','💫'],
+  ['🎈','🎁','🎀','🪀','🎯','🎲','🧩','🎪'],
+];
+
+const OP_META = {
+  add: { sym: '+', en: 'addition', es: 'suma', badge: 'op-add', color: '#2C9B6A' },
+  sub: { sym: '−', en: 'subtraction', es: 'resta', badge: 'op-sub', color: '#C96A1B' },
+  mul: { sym: '×', en: 'multiplication', es: 'multiplicación', badge: 'op-mul', color: '#3B5FD4' },
+  div: { sym: '÷', en: 'division', es: 'división', badge: 'op-div', color: '#B5386A' },
+};
+
+const CORRECT_MSG = [
+  { en: '🎉 Correct! Well done!', es: '¡Correcto! ¡Muy bien!' },
+  { en: '⭐ Amazing! You got it!', es: '¡Increíble! ¡Lo lograste!' },
+  { en: '🔥 Fantastic! Keep going!', es: '¡Fantástico! ¡Sigue así!' },
+  { en: '✨ Excellent work!', es: '¡Excelente trabajo!' },
+  { en: '🌟 Brilliant! Perfect!', es: '¡Brillante! ¡Perfecto!' },
+];
+const WRONG_MSG = [
+  { en: '❌ Not quite — try again!', es: 'No exactamente — ¡intenta de nuevo!' },
+  { en: '🤔 Hmm, that\'s not right.', es: 'Hmm, eso no es correcto.' },
+  { en: '💪 Good try! The answer is:', es: '¡Buen intento! La respuesta es:' },
+];
+
+const VOCAB = {
+  add: [
+    { en: 'plus', es: 'más' }, { en: 'add', es: 'sumar' },
+    { en: 'total', es: 'total' }, { en: 'sum', es: 'suma' },
+  ],
+  sub: [
+    { en: 'minus', es: 'menos' }, { en: 'subtract', es: 'restar' },
+    { en: 'difference', es: 'diferencia' }, { en: 'take away', es: 'quitar' },
+  ],
+  mul: [
+    { en: 'times', es: 'veces' }, { en: 'multiply', es: 'multiplicar' },
+    { en: 'product', es: 'producto' }, { en: 'groups of', es: 'grupos de' },
+  ],
+  div: [
+    { en: 'divide', es: 'dividir' }, { en: 'share equally', es: 'repartir' },
+    { en: 'quotient', es: 'cociente' }, { en: 'split into', es: 'dividir en' },
+  ],
+};
+
+let state = {
+  level: 0,
+  score: 0,
+  streak: 0,
+  round: 0,
+  total: 8,
+  answered: false,
+  q: null,
+  theme: 0,
+};
+
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function makeQuestion(level) {
+  const lv = LEVELS[level];
+  const op = pick(lv.ops);
+  let a, b, answer;
+  if (op === 'add') {
+    a = rand(1, Math.floor(lv.max * 0.7)); b = rand(1, Math.floor(lv.max * 0.3));
+    answer = a + b;
+  } else if (op === 'sub') {
+    b = rand(1, Math.floor(lv.max * 0.5)); a = rand(b, lv.max);
+    answer = a - b;
+  } else if (op === 'mul') {
+    const mx = Math.floor(Math.sqrt(lv.max));
+    a = rand(2, mx); b = rand(2, mx);
+    answer = a * b;
+  } else {
+    b = rand(2, 12); answer = rand(1, 12); a = b * answer;
+  }
+
+  const emojiSet = EMOJIS_BY_THEME[state.theme % EMOJIS_BY_THEME.length];
+  const emoji = pick(emojiSet);
+
+  const wrongs = new Set();
+  while (wrongs.size < 3) {
+    const delta = rand(-Math.max(3, Math.floor(answer * 0.3)), Math.max(3, Math.floor(answer * 0.3)));
+    const w = answer + delta;
+    if (w !== answer && w > 0) wrongs.add(w);
+  }
+  const choices = [...wrongs, answer].sort(() => Math.random() - 0.5);
+
+  const meta = OP_META[op];
+  let qEN, qES;
+  if (op === 'add') {
+    qEN = `If you have ${a} ${emoji} and get ${b} more, how many do you have in total?`;
+    qES = `Si tienes ${a} ${emoji} y consigues ${b} más, ¿cuántos tienes en total?`;
+  } else if (op === 'sub') {
+    qEN = `You have ${a} ${emoji}. You give away ${b}. How many are left?`;
+    qES = `Tienes ${a} ${emoji}. Regalas ${b}. ¿Cuántos quedan?`;
+  } else if (op === 'mul') {
+    qEN = `There are ${a} groups, each with ${b} ${emoji}. How many altogether?`;
+    qES = `Hay ${a} grupos, cada uno con ${b} ${emoji}. ¿Cuántos en total?`;
+  } else {
+    qEN = `${a} ${emoji} shared equally among ${b} friends. How many each?`;
+    qES = `${a} ${emoji} repartidos entre ${b} amigos. ¿Cuántos le toca a cada uno?`;
+  }
+
+  return { op, a, b, answer, emoji, choices, qEN, qES, meta };
+}
+
+function renderEmojis(q) {
+  const { op, a, b, emoji } = q;
+  const maxShow = 15;
+  const showA = Math.min(a, maxShow);
+  const showB = Math.min(b, maxShow);
+  let html = '<div class="emoji-display">';
+  if (op === 'mul') {
+    const showGroups = Math.min(a, 4);
+    for (let g = 0; g < showGroups; g++) {
+      html += '<div class="emoji-group">';
+      const showPer = Math.min(b, 4);
+      for (let i = 0; i < showPer; i++) html += `<span class="e">${emoji}</span>`;
+      if (b > 4) html += `<span style="font-size:13px;color:var(--muted);font-weight:700;">+${b-4}</span>`;
+      html += '</div>';
+      if (g < showGroups - 1) html += `<span class="op-sym">${a > 4 && g === showGroups-2 ? '...' : ''}</span>`;
+    }
+    if (a > 4) html += `<span style="font-size:12px;color:var(--muted);font-weight:700;margin-left:4px;">(${a} groups)</span>`;
+  } else if (op === 'div') {
+    for (let i = 0; i < Math.min(a, 12); i++) html += `<span class="e">${emoji}</span>`;
+    if (a > 12) html += `<span style="font-size:12px;color:var(--muted);font-weight:700;">...+${a-12}</span>`;
+    html += `<span class="op-sym">÷${b}</span>`;
+  } else {
+    for (let i = 0; i < showA; i++) html += `<span class="e">${emoji}</span>`;
+    if (a > maxShow) html += `<span style="font-size:12px;color:var(--muted);font-weight:700;">...+${a-maxShow}</span>`;
+    html += `<span class="op-sym">${op === 'add' ? '+' : '−'}</span>`;
+    for (let i = 0; i < showB; i++) html += `<span class="e">${emoji}</span>`;
+    if (b > maxShow) html += `<span style="font-size:12px;color:var(--muted);font-weight:700;">...+${b-maxShow}</span>`;
+  }
+  html += '<span class="eq-sym">=</span><span class="e">❓</span>';
+  html += '</div>';
+  return html;
+}
+
+function renderVocab(op) {
+  const words = VOCAB[op];
+  return `
+    <div class="vocab-card">
+      <div class="vocab-title">📖 Key Words / Palabras Clave</div>
+      ${words.map(w => `
+        <div class="vocab-row">
+          <span class="vocab-en">${w.en}</span>
+          <span class="vocab-es">${w.es}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderGame() {
+  const lv = LEVELS[state.level];
+  const pct = (state.round / state.total) * 100;
+  const q = state.q;
+
+  let choicesHTML = q.choices.map(c => `
+    <button class="choice-btn" onclick="answer(${c})" ${state.answered ? 'disabled' : ''}>
+      ${c}
+      <span class="choice-label">${c === 1 ? 'one / uno' : c + ' items'}</span>
+    </button>
+  `).join('');
+
+  return `
+    <div class="level-bar">
+      ${LEVELS.map((l, i) => `<button class="level-btn ${i === state.level ? 'active' : ''}" onclick="setLevel(${i})">${l.emoji} ${l.label}</button>`).join('')}
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+
+    <div class="score-row">
+      <div class="score-pill"><span class="label">Score / Puntos</span><span class="val" id="score-val">⭐ ${state.score}</span></div>
+      <div class="score-pill"><span class="label">Streak / Racha</span><span class="val" id="streak-val">🔥 ${state.streak}</span></div>
+      <div class="score-pill"><span class="label">Round / Ronda</span><span class="val">${state.round}/${state.total}</span></div>
+    </div>
+
+    <div class="question-card" id="qcard">
+      <span class="op-badge ${q.meta.badge}">${q.meta.en} · ${q.meta.es}</span>
+      ${renderEmojis(q)}
+      <div class="question-text">
+        <div class="q-en">${q.qEN}</div>
+        <div class="q-es">${q.qES}</div>
+      </div>
+      <div class="choices" id="choices">${choicesHTML}</div>
+      <div class="feedback" id="feedback"></div>
+      <button class="next-btn" id="next-btn" style="display:none" onclick="nextRound()">
+        ${state.round >= state.total ? '🏆 See Results / Ver Resultados' : 'Next Question / Siguiente Pregunta →'}
+      </button>
+    </div>
+
+    ${renderVocab(q.op)}
+  `;
+}
+
+function renderCelebration() {
+  const pct = Math.round((state.score / state.total) * 100);
+  let star = pct >= 90 ? '🏆' : pct >= 70 ? '⭐' : '💪';
+  let msgEN = pct >= 90 ? 'Outstanding! You\'re a math star!' : pct >= 70 ? 'Great job! Keep practicing!' : 'Good effort! Practice makes perfect!';
+  let msgES = pct >= 90 ? '¡Extraordinario! ¡Eres una estrella!' : pct >= 70 ? '¡Buen trabajo! ¡Sigue practicando!' : '¡Buen esfuerzo! ¡La práctica hace al maestro!';
+  return `
+    <div class="celebration">
+      <span class="cel-emoji">${star}</span>
+      <div class="cel-en">${msgEN}</div>
+      <div class="cel-es">${msgES}</div>
+      <div class="cel-score">${state.score} / ${state.total}</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">${pct}% correct · correcto</div>
+      <button class="restart-btn" onclick="restart()">🎮 Play Again / Jugar de Nuevo</button>
+    </div>
+  `;
+}
+
+function render() {
+  const el = document.getElementById('game-area');
+  if (state.round > state.total && state.answered) {
+    el.innerHTML = renderCelebration();
+  } else {
+    el.innerHTML = renderGame();
+  }
+}
+
+function answer(val) {
+  if (state.answered) return;
+  state.answered = true;
+  const q = state.q;
+  const correct = val === q.answer;
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach(b => {
+    b.disabled = true;
+    if (parseInt(b.innerText) === q.answer) b.classList.add('correct');
+    else if (parseInt(b.innerText) === val && !correct) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedback');
+  if (correct) {
+    state.score++;
+    state.streak++;
+    const msg = pick(CORRECT_MSG);
+    fb.className = 'feedback correct';
+    fb.innerHTML = `<span class="fb-en">${msg.en}</span><span class="fb-es">${msg.es}</span>`;
+  } else {
+    state.streak = 0;
+    const msg = pick(WRONG_MSG);
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `<span class="fb-en">${msg.en} ${correct ? '' : q.answer}</span><span class="fb-es">${msg.es} ${correct ? '' : q.answer}</span>`;
+  }
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('score-val').textContent = '⭐ ' + state.score;
+  document.getElementById('streak-val').textContent = '🔥 ' + state.streak;
+}
+
+function nextRound() {
+  state.round++;
+  if (state.round > state.total) { render(); return; }
+  state.answered = false;
+  state.theme++;
+  state.q = makeQuestion(state.level);
+  render();
+}
+
+function setLevel(i) {
+  state.level = i;
+  restart();
+}
+
+function restart() {
+  state.score = 0;
+  state.streak = 0;
+  state.round = 1;
+  state.answered = false;
+  state.theme = Math.floor(Math.random() * 4);
+  state.q = makeQuestion(state.level);
+  render();
+}
+
+restart();
+</script>
